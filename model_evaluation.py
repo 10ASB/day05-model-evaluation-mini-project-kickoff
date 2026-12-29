@@ -2,9 +2,19 @@
 import numpy as np
 
 
+def label_vector(values):
+    """Accept vectors and single-column labels. Reject one-hot or score matrices."""
+    array = np.asarray(values)
+    if array.ndim == 2 and array.shape[1] == 1:
+        return array[:, 0]
+    if array.ndim != 1:
+        raise ValueError("Expected one binary label per sample.")
+    return array
+
+
 def confusion_counts(y_true, y_pred):
-    y_true = np.asarray(y_true).reshape(-1)
-    y_pred = np.asarray(y_pred).reshape(-1)
+    y_true = label_vector(y_true)
+    y_pred = label_vector(y_pred)
     if len(y_true) != len(y_pred):
         raise ValueError("y_true and y_pred must have equal length.")
     if len(y_true) == 0:
@@ -56,3 +66,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
