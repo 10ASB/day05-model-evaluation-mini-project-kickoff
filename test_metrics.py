@@ -27,5 +27,16 @@ class MetricsTests(unittest.TestCase):
                 classification_metrics(*pair)
 
 
+    def test_column_labels_preserve_sample_count(self):
+        expected = classification_metrics([0,1,0], [0,0,1])
+        self.assertEqual(classification_metrics([[0],[1],[0]], [0,0,1]), expected)
+        self.assertEqual(classification_metrics([0,1,0], [[0],[0],[1]]), expected)
+
+    def test_rejects_accidental_multilabel_evaluation(self):
+        one_hot = [[1,0],[0,1]]
+        for a, b in [(one_hot, one_hot), ([0,1,1,0], one_hot), (1,1)]:
+            with self.assertRaises(ValueError):
+                classification_metrics(a, b)
+
 if __name__ == '__main__':
     unittest.main()
